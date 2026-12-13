@@ -1,0 +1,68 @@
+{
+  "name": "open-lei14905-juros-br",
+  "version": "1.0.0",
+  "description": "Motor deterministico zero-dependencia de calculo juridico exato da Lei 14.905/2024, Resolucao CMN 5.171/2024 (Taxa Legal), IPCA, STJ Tema 1.368, imputacao art. 354 CC e art. 523 CPC (Node.js ESM + espelho Python stdlib).",
+  "license": "MIT",
+  "type": "module",
+  "author": {
+    "name": "Enzo Bakker de Presbiteris",
+    "email": "enzopresbiteris@adv.oabsp.org.br",
+    "url": "https://enzo-presbiteris.web.app"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/enzopresbiteris-rgb/open-lei14905-juros-br.git"
+  },
+  "homepage": "https://github.com/enzopresbiteris-rgb/open-lei14905-juros-br#readme",
+  "bugs": {
+    "url": "https://github.com/enzopresbiteris-rgb/open-lei14905-juros-br/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./matematica": "./src/racional.mjs",
+    "./taxa-legal": "./src/taxa-legal.mjs",
+    "./catalogo": "./src/catalogo.mjs",
+    "./canonical-json": "./src/canonical-json.mjs"
+  },
+  "bin": {
+    "open-lei14905-juros-br": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin/cli.mjs",
+    "src/**/*.mjs",
+    "python/open_lei14905_juros_br/**/*.py",
+    "docs/BENCHMARKS.md",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "LICENSE",
+    "CITATION.cff",
+    "SECURITY.md"
+  ],
+  "keywords": [
+    "lei-14905",
+    "cmn-5171",
+    "taxa-legal",
+    "ipca",
+    "selic",
+    "tema-1368-stj",
+    "juros-moratorios",
+    "art-354-cc",
+    "art-523-cpc",
+    "nbr-5891",
+    "brasil",
+    "legaltech"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "bench": "node scripts/bench.mjs",
+    "hygiene": "node scripts/hygiene.mjs",
+    "check-package": "npm pack --dry-run --ignore-scripts --json | node scripts/check-package.mjs"
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tgz
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.pfx
+*.kdbx

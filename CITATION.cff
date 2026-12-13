@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "open-lei14905-juros-br"
+message: "Se voce usar este software em pesquisa, pericia ou LegalOps, cite conforme os metadados abaixo."
+type: software
+version: "1.0.0"
+date-released: "2026-12-13"
+license: MIT
+authors:
+  - family-names: "Bakker de Presbiteris"
+    given-names: "Enzo"
+    email: "enzopresbiteris@adv.oabsp.org.br"
+    website: "https://enzo-presbiteris.web.app"
+repository-code: "https://github.com/enzopresbiteris-rgb/open-lei14905-juros-br"
+url: "https://github.com/enzopresbiteris-rgb/open-lei14905-juros-br"
+keywords:
+  - lei-14905
+  - cmn-5171
+  - taxa-legal
+  - ipca
+  - selic
+  - juros-moratorios
+  - tema-1368-stj
+  - brasil
+  - legaltech
