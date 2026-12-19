@@ -277,6 +277,16 @@ class TestOpenLei14905Python(unittest.TestCase):
             parse_json_estrito('"' + chr(92) + 'ud800"')
         self.assertEqual(ctx4.exception.codigo, "E_SCHEMA")
 
+        # Inteiro JSON com 5000 digitos deve falhar com E_DECIMAL (paridade Node/Python, sem ValueError 4300 digitos)
+        huge = '{"x":' + ("9" * 5000) + "}"
+        with self.assertRaises(Lei14905Error) as ctx5:
+            parse_json_estrito(huge)
+        self.assertEqual(ctx5.exception.codigo, "E_DECIMAL")
+        node_huge = run_node_cli(["canonizar", "--input", "-", "--json-compact"], stdin_bytes=huge.encode("utf-8"))
+        py_huge = run_py_cli(["canonizar", "--input", "-", "--json-compact"], stdin_bytes=huge.encode("utf-8"))
+        self.assertEqual(node_huge.returncode, py_huge.returncode)
+        self.assertEqual(node_huge.stderr, py_huge.stderr)
+
         node_err = run_node_cli(["taxa-legal", "--fator-selic", "1.00000000", "--fator-ipca15", "0.0000", "--json-compact"])
         py_err = run_py_cli(["taxa-legal", "--fator-selic", "1.00000000", "--fator-ipca15", "0.0000", "--json-compact"])
         self.assertEqual(node_err.returncode, 2)

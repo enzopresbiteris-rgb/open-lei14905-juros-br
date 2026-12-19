@@ -177,6 +177,8 @@ def parse_json_estrito(raw: object) -> object:
             pos += len(tok)
             if tok == "-0" or not _SAFE_INT_TOKEN_RE.match(tok):
                 raise criar_erro("E_DECIMAL", "Numero JSON deve ser inteiro seguro sem decimais, expoente ou -0.")
+            if len(tok) > 17:
+                raise criar_erro("E_DECIMAL", "Inteiro JSON excede MAX_SAFE_INTEGER; utilize string decimal exata.")
             val_int = int(tok)
             if val_int < -_MAX_SAFE_INT or val_int > _MAX_SAFE_INT:
                 raise criar_erro("E_DECIMAL", "Inteiro JSON excede MAX_SAFE_INTEGER; utilize string decimal exata.")

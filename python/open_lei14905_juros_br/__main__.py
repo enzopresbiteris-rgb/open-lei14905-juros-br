@@ -102,12 +102,12 @@ def _read_utf8_safe(file_path: str) -> str:
         except UnicodeDecodeError as exc:
             raise criar_erro("E_IO", "Entrada padrao fora de UTF-8 valido.") from exc
     try:
-        st = os.stat(file_path)
-        if not stat.S_ISREG(st.st_mode):
-            raise criar_erro("E_IO", "Entrada informada nao e um arquivo regular.")
-        if st.st_size > MAX_CLI_INPUT_BYTES:
-            raise criar_erro("E_IO", "Arquivo de entrada excede o limite maximo de 4 MiB.")
         with open(file_path, "rb") as fh:
+            st = os.fstat(fh.fileno())
+            if not stat.S_ISREG(st.st_mode):
+                raise criar_erro("E_IO", "Entrada informada nao e um arquivo regular.")
+            if st.st_size > MAX_CLI_INPUT_BYTES:
+                raise criar_erro("E_IO", "Arquivo de entrada excede o limite maximo de 4 MiB.")
             raw_bytes = fh.read(MAX_CLI_INPUT_BYTES + 1)
         if len(raw_bytes) > MAX_CLI_INPUT_BYTES:
             raise criar_erro("E_IO", "Arquivo de entrada excede o limite maximo de 4 MiB.")

@@ -457,3 +457,16 @@ test('Paridade byte a byte Node vs Python nos cenarios Red-Team (C01, C02, C03, 
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('Rejeita inteiro JSON de 5000 digitos com E_DECIMAL e stdin acima de 4 MiB com E_IO', () => {
+  const huge = `{"x":${'9'.repeat(5000)}}`;
+  assert.throws(() => m.parseJsonEstrito(huge), (e) => e.codigo === 'E_DECIMAL');
+
+  const bigStdin = Buffer.alloc(4 * 1024 * 1024 + 64, 0x20);
+  const res = spawnSync(process.execPath, [CLI, 'canonizar', '--input', '-', '--json-compact'], {
+    cwd: ROOT,
+    input: bigStdin,
+  });
+  assert.notEqual(res.status, 0);
+  assert.match(res.stderr.toString('utf8'), /E_IO/);
+});

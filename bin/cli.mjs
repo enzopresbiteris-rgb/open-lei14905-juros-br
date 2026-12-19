@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { closeSync, fstatSync, openSync, readFileSync, readSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import {
   Lei14905Error,
   MOTOR_VERSAO,
@@ -92,10 +92,25 @@ function parseFlags(command, args) {
 
 function readUtf8Safe(filePath) {
   if (filePath === '-') {
-    const buf = readFileSync(0);
-    if (buf.byteLength > MAX_CLI_INPUT_BYTES) {
-      throw criarErro('E_IO', 'Entrada padrao excede o limite de 4 MiB.');
+    const chunks = [];
+    let total = 0;
+    const chunkBuf = Buffer.allocUnsafe(65536);
+    while (true) {
+      let n;
+      try {
+        n = readSync(0, chunkBuf, 0, chunkBuf.length, null);
+      } catch (err) {
+        if (err?.code === 'EAGAIN') continue;
+        throw criarErro('E_IO', 'Falha ao ler entrada padrao.');
+      }
+      if (n === 0) break;
+      total += n;
+      if (total > MAX_CLI_INPUT_BYTES) {
+        throw criarErro('E_IO', 'Entrada padrao excede o limite de 4 MiB.');
+      }
+      chunks.push(Buffer.from(chunkBuf.subarray(0, n)));
     }
+    const buf = Buffer.concat(chunks, total);
     try {
       return UTF8_DECODER.decode(buf).replace(/^\uFEFF/, '');
     } catch {

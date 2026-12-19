@@ -4,6 +4,7 @@ import { criarErro } from './erros.mjs';
 const ASCII_KEY_RE = /^[\x20-\x7E]+$/;
 const NUMERIC_KEY_RE = /^(?:0|[1-9][0-9]*)$/;
 const SAFE_INT_TOKEN_RE = /^-?(?:0|[1-9][0-9]*)$/;
+const NUM_TOKEN_RE = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/y;
 const MAX_SAFE_BIGINT = 9007199254740991n;
 const MAX_DEPTH = 64;
 
@@ -75,7 +76,12 @@ function ordenarObjeto(valor) {
     const out = {};
     const chaves = Object.keys(valor).sort();
     for (const chave of chaves) {
-      out[chave] = ordenarObjeto(valor[chave]);
+      Object.defineProperty(out, chave, {
+        value: ordenarObjeto(valor[chave]),
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
     }
     return out;
   }
@@ -234,12 +240,16 @@ export function parseJsonEstrito(raw) {
       pos += 4;
       return;
     }
-    const numMatch = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(texto.slice(pos));
+    NUM_TOKEN_RE.lastIndex = pos;
+    const numMatch = NUM_TOKEN_RE.exec(texto);
     if (numMatch) {
       const tok = numMatch[0];
       pos += tok.length;
       if (tok === '-0' || !SAFE_INT_TOKEN_RE.test(tok)) {
         throw criarErro('E_DECIMAL', 'Numero JSON deve ser inteiro seguro sem decimais, expoente ou -0.');
+      }
+      if (tok.length > 17) {
+        throw criarErro('E_DECIMAL', 'Inteiro JSON excede MAX_SAFE_INTEGER; utilize string decimal exata.');
       }
       const bi = BigInt(tok);
       if (bi < -MAX_SAFE_BIGINT || bi > MAX_SAFE_BIGINT) {
